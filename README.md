@@ -1,6 +1,6 @@
 # Placar Chess.com
 
-**No ar em [chess-placar.vercel.app](https://chess-placar.vercel.app/)** — experimente com um perfil público: [chess-placar.vercel.app?nick=hikaru](https://chess-placar.vercel.app/?nick=hikaru)
+**No ar em [placar.spinelli.dev.br](https://placar.spinelli.dev.br/)** — experimente com um perfil público: [placar.spinelli.dev.br?nick=hikaru](https://placar.spinelli.dev.br/?nick=hikaru)
 
 Painel que lê a API pública do Chess.com e mostra placar, evolução de rating, indicadores e análise das partidas de um jogador. Site estático em HTML, CSS e JS vanilla: sem servidor, sem build, sem cadastro — tudo roda no navegador.
 
@@ -23,7 +23,7 @@ Painel que lê a API pública do Chess.com e mostra placar, evolução de rating
 
 ## Uso
 
-Abra [chess-placar.vercel.app](https://chess-placar.vercel.app/) (ou o `index.html` local) e informe o nick. Depois da busca, a barra do topo mostra **nick · modalidade · período** e abre os filtros num painel; abaixo dela, o cabeçalho com o placar e duas colunas — Evidência e Partidas — que ocupam o resto da janela e rolam por dentro. O **Diagnóstico** abre em tela cheia pelo botão da barra. O período tem duas formas: **Relativo**, com atalhos de dias, meses e calendário — Hoje, Mês, Anterior, Ano — (ou uma duração livre), e **Absoluto**, com data e hora de início e fim. Tudo que está no formulário pode ir na URL — o botão **Copiar link** gera o endereço completo, útil para favoritos e para compartilhar uma vista exata.
+Abra [placar.spinelli.dev.br](https://placar.spinelli.dev.br/) (ou o `index.html` local) e informe o nick. Depois da busca, a barra do topo mostra **nick · modalidade · período** e abre os filtros num painel; abaixo dela, o cabeçalho com o placar e duas colunas — Evidência e Partidas — que ocupam o resto da janela e rolam por dentro. O **Diagnóstico** abre em tela cheia pelo botão da barra. O período tem duas formas: **Relativo**, com atalhos de dias, meses e calendário — Hoje, Mês, Anterior, Ano — (ou uma duração livre), e **Absoluto**, com data e hora de início e fim. Tudo que está no formulário pode ir na URL — o botão **Copiar link** gera o endereço completo, útil para favoritos e para compartilhar uma vista exata.
 
 ## Parâmetros de URL
 
@@ -93,13 +93,23 @@ Cada feature tem um documento em [`docs/features/`](docs/README.md) — comporta
 
 ## Publicar
 
-É um site estático. No Vercel:
+É um site estático, publicado no AWS Amplify (app `chess-placar`) por envio manual, sem ligação com o GitHub. Na raiz do repositório:
 
-```
-npx vercel --prod
+```bash
+(
+  set -e
+  aws_() { aws "$@" --profile spinelli --region us-east-1; }
+  id=$(aws_ amplify list-apps --query "apps[?name=='chess-placar'].appId" --output text)
+  rm -f /tmp/placar.zip  # o zip acrescentaria a um pacote antigo
+  zip -qr /tmp/placar.zip index.html css js vendor og.png
+  dados=$(aws_ amplify create-deployment --app-id "$id" --branch-name main --query '[jobId,zipUploadUrl]' --output text)
+  read -r job url <<< "$dados"
+  curl -fsS -T /tmp/placar.zip "$url"
+  aws_ amplify start-deployment --app-id "$id" --branch-name main --job-id "$job"
+)
 ```
 
-No Amplify, Netlify, GitHub Pages ou qualquer hospedagem de arquivos estáticos, basta enviar `index.html`, `css/`, `js/` e `vendor/` (e `og.png`, se quiser o preview de link). O servidor precisa entregar `.wasm` como `application/wasm` — os principais já fazem isso.
+No Netlify, GitHub Pages ou qualquer hospedagem de arquivos estáticos, basta enviar `index.html`, `css/`, `js/` e `vendor/` (e `og.png`, se quiser o preview de link). O servidor precisa entregar `.wasm` como `application/wasm` — os principais já fazem isso.
 
 ## Licenças
 
