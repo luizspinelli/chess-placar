@@ -12,7 +12,6 @@ Painel que lê a API pública do Chess.com e mostra placar, indicadores e análi
 - Não trocar a versão do chess.js sem conferir que ela ainda carrega como script clássico — as 0.13+ são só ESM. Usá-lo apenas para SAN → UCI e legalidade no motor.
 - Documentação muda no mesmo commit que o código: feature nova = arquivo em `docs/features/` + linha no índice de `docs/README.md`; comportamento alterado ou removido = doc alterada. Feature sem doc atualizada é feature incompleta.
 - Limiar, constante ou nome de função citado na doc existe no código com o mesmo valor — ao mudar um, `grep` em `docs/` antes de commitar.
-- Commit em português, frase descritiva sem prefixo (`Tela inicial reforçada: miniatura do relatório…`).
 
 ## Onde as coisas estão
 
@@ -61,3 +60,17 @@ Painel que lê a API pública do Chess.com e mostra placar, indicadores e análi
 - `resumoParaIA` omite de propósito linhas com poucas partidas e abas sensíveis em amostras curtas. Preservar ao mexer nele.
 
 <!-- /bmad:context -->
+
+## Git
+
+- Conventional Commits em português, no imperativo (`feat: reforça a tela inicial com a miniatura do relatório`).
+- Nada vai direto para a `main`: branch e PR. O merge publica no Amplify.
+
+## Metodologia: BMAD
+
+Este projeto usa o BMAD (`_bmad/`, versão 6.12.4). Fluxo: **PM → Architect → SM → Dev → QA**.
+
+- **Por onde começar:** feature nova ou mudança grande começa no PM ou no Architect. Tarefa pequena (bug com causa conhecida, ajuste pontual) pode ir direto ao Dev, com `bmad-build`.
+- **Artefatos** (`_bmad/bmm/config.yaml`): PRD, arquitetura, UX e épicos em `_bmad-output/planning-artifacts/`; stories e status da sprint em `_bmad-output/implementation-artifacts/`; specs do `bmad-spec` em `_bmad-output/specs/`.
+- **Skills no Claude Code** (`.claude/skills/`): PM `bmad-agent-pm` e `bmad-prd`; Architect `bmad-agent-architect` e `bmad-architecture`; UX `bmad-agent-ux-designer` e `bmad-ux`; SM (sem agente próprio nesta versão) `bmad-create-epics-and-stories`, `bmad-spec` e `bmad-sprint-planning`; Dev `bmad-agent-dev` e `bmad-build`; QA (também sem agente próprio) `bmad-code-review` e `bmad-qa-generate-e2e-tests`. Na dúvida sobre o próximo passo, `bmad-help`.
+- **Backlog:** Linear, time Nexus (`NEX`). Falta o projeto (pendência: proponha ao Luiz antes da primeira issue). A story do BMAD cita a issue quando houver.
